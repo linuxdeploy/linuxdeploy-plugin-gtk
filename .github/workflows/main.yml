@@ -55,7 +55,7 @@ jobs:
         ln -s "$tmp/coreutils-0.13.0-x86_64-unknown-linux-gnu/coreutils" "$tmp/bin/cp"
         echo "ok" > "$tmp/src/nested/file.txt"
         eval "$(sed -n '/^copy_tree()/,/^}/p' linuxdeploy-plugin-gtk.sh)"
-        verbose=""
+        verbose=()
         PATH="$tmp/bin:$PATH" copy_tree "$tmp/src" "$tmp/dst/"
         test -f "$tmp/dst$tmp/src/nested/file.txt"
         cmp -s "$tmp/src/nested/file.txt" "$tmp/dst$tmp/src/nested/file.txt"

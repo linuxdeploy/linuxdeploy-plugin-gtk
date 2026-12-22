@@ -6,9 +6,10 @@
 # abort on all errors
 set -e
 
+verbose=()
 if [ "$DEBUG" != "" ]; then
     set -x
-    verbose="--verbose"
+    verbose=(--verbose)
 fi
 
 SCRIPT="$(basename "$(readlink -f "$0")")"
@@ -64,9 +65,9 @@ copy_tree() {
             # Pass a relative path from / to avoid uutils/coreutils <= 0.13.0
             # dropping --target-directory when joining absolute paths with --parents
             # (fixed upstream in uutils/coreutils#17051, closes #17050; tauri#16866).
-            (cd / && cp "${elem#"${elem%%[!/]*}"}" --archive --parents --target-directory="$abs_dst" $verbose)
+            (cd / && cp "${elem#"${elem%%[!/]*}"}" --archive --parents --target-directory="$abs_dst" "${verbose[@]}")
         else
-            cp "$elem" --archive --parents --target-directory="$dst" $verbose
+            cp "$elem" --archive --parents --target-directory="$dst" "${verbose[@]}"
         fi
     done
 }
@@ -81,7 +82,7 @@ copy_lib_tree() {
     for elem in "${src[@]}"; do
         mkdir -p "${dst::-1}${elem/$LD_GTK_LIBRARY_PATH//usr/lib}"
         pushd "$LD_GTK_LIBRARY_PATH"
-        cp "$(realpath --relative-to="$LD_GTK_LIBRARY_PATH" "$elem")" --archive --parents --target-directory="$dst/usr/lib" $verbose
+        cp "$(realpath --relative-to="$LD_GTK_LIBRARY_PATH" "$elem")" --archive --parents --target-directory="$dst/usr/lib" "${verbose[@]}"
         popd
     done
 }
@@ -377,6 +378,6 @@ PATCH_ARRAY=(
 )
 for directory in "${PATCH_ARRAY[@]}"; do
     while IFS= read -r -d '' file; do
-        ln $verbose -sf "${file/$LD_GTK_LIBRARY_PATH\//}" "$APPDIR/usr/lib"
+        ln "${verbose[@]}" -sf "${file/$LD_GTK_LIBRARY_PATH\//}" "$APPDIR/usr/lib"
     done < <(find "$directory" -name '*.so' -print0)
 done
