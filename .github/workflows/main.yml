@@ -35,6 +35,13 @@ jobs:
     - name: Display files inside AppDir
       run: tree "$APPDIR"
 
+  test-copy-tree-uutils:
+    name: copy_tree (uutils/coreutils 0.13.0)
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
     - name: Test copy_tree with uutils/coreutils 0.13.0
       run: |
         set -euo pipefail
