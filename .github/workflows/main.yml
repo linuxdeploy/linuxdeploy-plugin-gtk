@@ -34,3 +34,21 @@ jobs:
 
     - name: Display files inside AppDir
       run: tree "$APPDIR"
+
+    - name: Test copy_tree with uutils/coreutils 0.13.0
+      run: |
+        set -euo pipefail
+        tmp="$(mktemp -d)"
+        trap 'rm -rf "$tmp"' EXIT
+        tarball="$tmp/coreutils.tar.gz"
+        wget -qc -O "$tarball" "https://github.com/uutils/coreutils/releases/download/0.13.0/coreutils-0.13.0-x86_64-unknown-linux-gnu.tar.gz"
+        echo "0970b93a3a5ef6a6eba13ab04b4015308bb32da01c7fa2d000f340eed2d7b394  $tarball" | sha256sum -c -
+        tar -xzf "$tarball" -C "$tmp"
+        mkdir -p "$tmp/bin" "$tmp/src/nested" "$tmp/dst"
+        ln -s "$tmp/coreutils-0.13.0-x86_64-unknown-linux-gnu/coreutils" "$tmp/bin/cp"
+        echo "ok" > "$tmp/src/nested/file.txt"
+        eval "$(sed -n '/^copy_tree()/,/^}/p' linuxdeploy-plugin-gtk.sh)"
+        verbose=""
+        PATH="$tmp/bin:$PATH" copy_tree "$tmp/src" "$tmp/dst/"
+        test -f "$tmp/dst$tmp/src/nested/file.txt"
+        cmp -s "$tmp/src/nested/file.txt" "$tmp/dst$tmp/src/nested/file.txt"
