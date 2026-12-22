@@ -20,6 +20,5 @@ FROM docker.io/fedora:latest
 VOLUME ["/AppImage"]
 WORKDIR /AppImage
 ENV APPIMAGE_EXTRACT_AND_RUN=1
-ARG MACHINE=x86_64
-COPY --from=build-stage "/linuxdeploy/Widget_Factory-${MACHINE}.AppImage" "./Widget_Factory.AppImage"
+COPY --from=build-stage "/linuxdeploy/Widget_Factory-*.AppImage" "./Widget_Factory.AppImage"
 ENTRYPOINT ["./Widget_Factory.AppImage"]
